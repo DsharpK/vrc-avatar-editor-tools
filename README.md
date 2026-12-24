@@ -1,124 +1,124 @@
-# VRChat 아바타 편집용 Unity 에디터 도구
+# Unity Editor Tools for VRChat Avatar Editing
 
-> 아바타 개조 작업에서 손으로 반복하던 두 가지 일, lilToon 계열 셰이더의 일괄 교체와 의상 전환 기믹의 파츠 등록을 줄이려고 만든 Unity 에디터 확장.
->
-> Unity Editor tools for VRChat avatar editing: a batch shader converter for lilToon-family materials with property presets, and a costume-part registration helper. Editor scripts only; avatars, shaders and SDKs are not included.
+[한국어 ReadMe](README.ko.md)
 
-## 무엇을, 왜
+> Unity Editor tools for VRChat avatar editing, made to cut down two tasks that were repeated by hand during avatar modification work: a batch shader converter for lilToon-family materials with property presets, and a costume-part registration helper for a costume-switching gimmick. Editor scripts only; avatars, shaders and SDKs are not included.
 
-- 대상은 여러 의상과 소품이 붙은 VRChat 아바타 편집용 Unity 프로젝트다. 마테리얼이 많아서 셰이더를 다른 lilToon 계열(커스텀 lilToon 셰이더)로 옮기려면 마테리얼을 하나씩 열어 바꿔야 했다.
-- 셰이더 일괄 변환 창은 오브젝트, 프리팹, 마테리얼, 폴더를 한 번에 받아 그 안의 마테리얼 셰이더를 같은 렌더링 모드의 대상 계열 셰이더로 바꾼다. 사용자가 정한 조건은 "렌더링 모드(불투명, 컷아웃, 반투명, 투패스, 아웃라인 유무)와 투명 모드가 변환 전과 같아야 한다"는 것이다.
-- 파츠 등록 도구는 의상 전환 기믹(SmartCostume)의 세부 항목 아래에 의상의 메시 파츠를 하나씩 등록하던 작업을 창 하나로 처리한다.
-- 이 저장소에는 에디터 스크립트만 있다. 아바타, 의상, 셰이더, 기믹 에셋, SDK는 들어 있지 않다.
+## What and why
 
-## 주요 기능
+- The target is a Unity project for editing a VRChat avatar that has many costumes and accessories attached. There are many materials, so moving their shaders to another lilToon family (a custom lilToon shader) meant opening and changing the materials one by one.
+- The batch shader conversion window takes objects, prefabs, materials, and folders all at once and changes the shaders of the materials in them to the target family's shader of the same rendering mode. The condition I set was that "the rendering mode (opaque, cutout, transparent, two-pass, with or without outline) and the transparent mode must be the same as before conversion".
+- The part registration tool handles, in a single window, the work of registering a costume's mesh parts one by one under the detail entries of the costume-switching gimmick (SmartCostume).
+- This repository contains editor scripts only. Avatars, costumes, shaders, gimmick assets, and SDKs are not included.
 
-셰이더 일괄 변환 (Shader Batch Converter)
-- 대상 모으기: 창 어디에나 끌어다 놓기, 현재 선택 항목 추가, Hierarchy와 Project 창의 우클릭 메뉴. 게임 오브젝트, 프리팹, 마테리얼, 폴더를 받는다.
-- 마테리얼 찾기: 렌더러에 붙은 마테리얼, 컴포넌트가 참조하는 마테리얼(마테리얼 교체 메뉴 등), 폴더 안의 `.mat`. 비활성 오브젝트 포함 여부를 고를 수 있다. Material Variant는 셰이더를 부모에게서 물려받으므로 맨 위 부모를 함께 목록에 올린다.
-- 변환 대상 자동 탐색: 프로젝트에 있는 원본 lilToon과 커스텀 lilToon 계열(커스텀 셰이더 폴더의 정의 파일에서 이름을 읽음)을 찾아 선택지로 보여 준다.
-- 렌더링 모드 유지: lilToon 계열은 폴더마다 렌더링 모드별 셰이더 파일 이름이 같다. 같은 파일 이름끼리 바꾸므로 모드가 그대로 유지된다. 대상 계열에 같은 모드의 셰이더가 없으면 변환하지 않고 사유를 표시한다.
-- 렌더 큐 유지: 직접 지정한 렌더 큐든 "셰이더 값 사용" 상태든 변환 전 값을 다시 적용한다.
-- 실행 전 확인 목록: 마테리얼마다 현재 셰이더, 바뀔 셰이더, 상태(변환 가능, 이미 대상, 다른 계열이라 제외, 특수 셰이더, 대상에 같은 모드 없음, 지원하지 않음, Variant, 수정 불가)를 보여 주고 항목별로 넣고 뺄 수 있다.
-- 옵션: 원본 lilToon 마테리얼만 변환(기본 켬), 특수 셰이더(FakeShadow, Overlay, OutlineOnly, FurOnly, Multi)도 변환(기본 끔), 변환 전 `.mat` 원본 백업(기본 켬. 프로젝트 폴더의 Assets 밖에 날짜·시간 폴더로 복사).
-- 되돌리기: 한 번의 실행을 Undo 한 단계로 묶는다.
-- 프리셋: 마테리얼의 프로퍼티 값을 에셋으로 저장해 두고, 변환과 동시에 또는 이미 변환된 마테리얼에 따로 적용한다. "커스텀 프로퍼티만 담기"를 켜면 원본 lilToon의 같은 모드 셰이더에는 없는 프로퍼티만 담는다. 텍스처 항목은 마테리얼마다 다른 경우가 많아 기본으로 꺼 둔 채 저장한다. 프리셋 인스펙터에서 항목 검색, 켜고 끄기, 값 수정, 삭제를 할 수 있다.
-- 확장: lilToon 계열이 아닌 셰이더끼리의 변환 쌍과 프로퍼티 이름 대응을 규칙 프로필 에셋으로 적어 두면 변환 대상 목록에 나타난다.
+## Main features
 
-의상 파츠 등록 (SmartCostume Detail only Input)
-- Hierarchy에서 아바타를 선택하고 실행하면, 그 아래에서 SkinnedMeshRenderer를 가진 의상 오브젝트를 골라 탭 이름을 입력하는 창이 뜬다.
-- 실행하면 기믹의 `ClothDetail` 아래에 탭과 파츠별 항목을 만들고, 각 항목에 해당 메시 오브젝트를 연결한다. 파츠가 8개를 넘으면 A, B, C 서브탭으로 나눈다.
-- `PRESET/Full`의 기존 목록은 유지한 채 새 파츠를 뒤에 추가하고, `Default`를 `Full`의 복사본으로 바꾼다.
-- 기믹의 컴포넌트는 타입 이름으로 찾아 리플렉션으로 다루므로, 기믹 에셋이 없는 프로젝트에서도 스크립트 자체는 컴파일된다.
+Batch shader conversion (Shader Batch Converter)
+- Collecting targets: drag and drop anywhere on the window, add the current selection, or use the right-click menus of the Hierarchy and Project windows. It accepts game objects, prefabs, materials, and folders.
+- Finding materials: materials attached to renderers, materials referenced by components (such as material swap menus), and `.mat` files inside folders. You can choose whether to include inactive objects. A Material Variant inherits its shader from its parent, so the topmost parent is added to the list as well.
+- Automatic discovery of conversion targets: it finds the original lilToon and the custom lilToon families in the project (the name is read from the definition file in the custom shader folder) and shows them as choices.
+- Keeping the rendering mode: in the lilToon families, every folder has the same shader file name for each rendering mode. Shaders are swapped between identical file names, so the mode stays as it was. If the target family has no shader of the same mode, the material is not converted and the reason is shown.
+- Keeping the render queue: whether the render queue was set directly or is in the "use the shader's value" state, the value from before conversion is applied again.
+- Confirmation list before running: for each material it shows the current shader, the shader it will change to, and the status (convertible, already the target, excluded because it is a different family, special shader, no same mode in the target, not supported, Variant, not editable), and each item can be included or excluded.
+- Options: convert only original lilToon materials (on by default), also convert special shaders (FakeShadow, Overlay, OutlineOnly, FurOnly, Multi) (off by default), and back up the original `.mat` files before conversion (on by default; they are copied to a date-and-time folder outside Assets in the project folder).
+- Undo: one run is grouped into a single Undo step.
+- Presets: the property values of a material are saved as an asset and applied either together with conversion or separately to materials that are already converted. When "커스텀 프로퍼티만 담기" (capture custom properties only) is turned on, only the properties that do not exist in the original lilToon shader of the same mode are captured. Texture entries often differ from material to material, so they are saved turned off by default. In the preset inspector you can search the entries, turn them on and off, edit values, and delete them.
+- Extension: if you write the conversion pairs and property name mappings between shaders that are not in the lilToon families into a rule profile asset, it appears in the list of conversion targets.
 
-## 구조
+Costume part registration (SmartCostume Detail only Input)
+- When you select the avatar in the Hierarchy and run it, a window opens in which you pick a costume object that has a SkinnedMeshRenderer under the avatar and enter a tab name.
+- When run, it creates the tab and an entry for each part under the gimmick's `ClothDetail` and links the corresponding mesh object to each entry. If there are more than 8 parts, they are split into subtabs A, B, C.
+- The existing list in `PRESET/Full` is kept, the new parts are appended after it, and `Default` is replaced with a copy of `Full`.
+- The gimmick's components are found by type name and handled through reflection, so the script itself compiles even in a project that does not have the gimmick assets.
 
-| 파일 | 역할 |
+## Structure
+
+| File | Role |
 |---|---|
-| `Editor/DkeiShaderConverter/DkeiShaderConverterWindow.cs` | 변환 창 UI: 대상 목록, 변환 설정, 프리셋, 확인 목록, 실행과 결과 표시. 메뉴 등록 |
-| `Editor/DkeiShaderConverter/DkeiShaderConverterCore.cs` | lilToon 계열 탐색, 마테리얼 수집, 항목별 변환 가능 여부 판정, 셰이더 교체, 백업, 프리셋 캡처·저장·적용 |
-| `Editor/DkeiShaderConverter/DkeiMaterialPreset.cs` | 프리셋 에셋 형식(프로퍼티 이름, 종류, 값, 사용 여부) |
-| `Editor/DkeiShaderConverter/DkeiMaterialPresetEditor.cs` | 프리셋 에셋 인스펙터 |
-| `Editor/DkeiShaderConverter/DkeiShaderMapProfile.cs` | lilToon 계열이 아닌 셰이더용 변환 규칙 에셋 형식(셰이더 쌍, 프로퍼티 이름 대응) |
-| `Editor/CostumeClothDetailSetup.cs` | 의상 파츠 등록 창과 실행 로직 |
+| `Editor/DkeiShaderConverter/DkeiShaderConverterWindow.cs` | Conversion window UI: target list, conversion settings, presets, confirmation list, running and showing the result. Menu registration |
+| `Editor/DkeiShaderConverter/DkeiShaderConverterCore.cs` | Discovery of lilToon families, material collection, per-item decision on whether conversion is possible, shader swap, backup, and preset capture, saving, and application |
+| `Editor/DkeiShaderConverter/DkeiMaterialPreset.cs` | Preset asset format (property name, kind, value, whether it is in use) |
+| `Editor/DkeiShaderConverter/DkeiMaterialPresetEditor.cs` | Preset asset inspector |
+| `Editor/DkeiShaderConverter/DkeiShaderMapProfile.cs` | Conversion rule asset format for shaders that are not in the lilToon families (shader pairs, property name mappings) |
+| `Editor/CostumeClothDetailSetup.cs` | Costume part registration window and execution logic |
 
-스크립트 6개, 약 1,770줄이다.
+There are 6 scripts, about 1,770 lines.
 
-## 사용 방법
+## Usage
 
-원 프로젝트의 환경
+Environment of the original project
 - Unity 2022.3.22f1
 - VRChat SDK - Avatars 3.10.7 (`com.vrchat.avatars`, `com.vrchat.base`)
 - lilToon 2.4.1 (`jp.lilxyzw.liltoon`)
 
-필요한 것
-- 셰이더 일괄 변환: lilToon과, 옮겨 갈 커스텀 lilToon 계열 셰이더가 프로젝트에 있어야 한다. 스크립트는 Unity 에디터 API만 쓰며 VRChat SDK의 API는 부르지 않는다. Material Variant API(`Material.isVariant`, `Material.parent`)를 쓰므로 그 API가 있는 Unity 2022.1 이상이 필요하다.
-- 의상 파츠 등록: 씬에 `SmartCostume` 오브젝트와 그 아래 `ClothDetail`, `PRESET/Full`이 있어야 하고, `ClothDetail` 아래에 기믹의 탭·그룹·의상 컴포넌트가 이미 하나씩은 있어야 한다(그것을 본보기로 쓴다).
+Requirements
+- Batch shader conversion: lilToon and the custom lilToon family shader you are moving to must be in the project. The scripts use only the Unity Editor API and do not call the VRChat SDK API. They use the Material Variant API (`Material.isVariant`, `Material.parent`), so Unity 2022.1 or later, which has that API, is required.
+- Costume part registration: the scene must have a `SmartCostume` object with `ClothDetail` and `PRESET/Full` under it, and at least one each of the gimmick's tab, group, and costume components must already exist under `ClothDetail` (they are used as templates).
 
-넣는 위치
-- 6개 파일을 프로젝트의 `Assets/Editor/` 아래에 둔다(어셈블리 정의 파일은 없다).
-- 프리셋 에셋은 `Assets/DkeiShaderPresets/`에 저장되며 폴더는 처음 저장할 때 만들어진다.
+Where to put the files
+- Put the 6 files under `Assets/Editor/` in the project (there is no assembly definition file).
+- Preset assets are saved to `Assets/DkeiShaderPresets/`, and the folder is created on the first save.
 
-메뉴
-- `Tools/Dkei Custom Script/Shader Batch Converter (셰이더 일괄 변환)`: 변환 창 열기
-- Hierarchy 우클릭 `Dkei/셰이더 일괄 변환 창에 추가`, Project 우클릭 `Dkei/셰이더 일괄 변환 창에 추가`
-- `Tools/Dkei Custom Script/SmartCostume Detail only Input`: 의상 파츠 등록
-- 에셋 만들기 메뉴 `Dkei/Shader Map Profile (셰이더 변환 규칙)`
+Menus
+- `Tools/Dkei Custom Script/Shader Batch Converter (셰이더 일괄 변환)`: opens the conversion window (the Korean part of the menu name means "batch shader conversion")
+- Hierarchy right-click `Dkei/셰이더 일괄 변환 창에 추가` (add to the batch shader conversion window), Project right-click `Dkei/셰이더 일괄 변환 창에 추가`
+- `Tools/Dkei Custom Script/SmartCostume Detail only Input`: costume part registration
+- Asset creation menu `Dkei/Shader Map Profile (셰이더 변환 규칙)` (the Korean part means "shader conversion rules")
 
-셰이더 일괄 변환 순서
-1. 창을 열고 오브젝트, 프리팹, 마테리얼, 폴더를 끌어다 놓는다.
-2. 변환 대상 셰이더 계열을 고른다.
-3. 필요하면 프리셋을 지정하거나 기준 마테리얼에서 새로 만든다.
-4. 확인 목록에서 바뀔 마테리얼을 확인하고 실행한다. 실행 직후에는 Ctrl+Z로 되돌릴 수 있고, 백업을 켰다면 프로젝트 폴더의 `_DkeiShaderConvertBackup/`에 원본 `.mat`이 남는다.
+Steps for batch shader conversion
+1. Open the window and drag in objects, prefabs, materials, and folders.
+2. Choose the target shader family.
+3. If needed, assign a preset or create a new one from a reference material.
+4. Verify the materials that will change in the confirmation list, then run. Right after running you can undo with Ctrl+Z, and if backup was on, the original `.mat` files remain in `_DkeiShaderConvertBackup/` in the project folder.
 
-## 개발 과정 — Claude Code로 어떻게 만들었나
+## Development process — how it was built with Claude Code
 
-아래 내용은 2026-12-24에 만든 셰이더 일괄 변환 창 기준이다. 의상 파츠 등록 도구(`CostumeClothDetailSetup.cs`, 2026-03-22)는 그보다 먼저 만든 것으로, 어떤 도구로 작성했는지는 프로젝트 안에 기록이 남아 있지 않다.
+The following is about the batch shader conversion window made on 2026-12-24. The costume part registration tool (`CostumeClothDetailSetup.cs`, 2026-03-22) was made before that, and no record remains in the project of which tool was used to write it.
 
-역할 분담
-- 사용자: 무엇을 자동화할지와 지켜야 할 조건을 정하고 결과를 확인했다. 정한 조건은 렌더링 모드와 투명 모드가 변환 전과 같을 것, 실제로 쓰는 대상 셰이더 계열, 커스텀 프로퍼티 기준값으로 삼을 마테리얼이다.
-- Claude Code: lilToon과 커스텀 셰이더의 구조 조사, 설계, 스크립트 구현을 맡았다. 코드 작성은 사용자가 아니라 Claude Code가 했다.
+Division of roles
+- Me: I decided what to automate and the conditions that had to be kept, and verified the results. The conditions I set were that the rendering mode and the transparent mode must be the same as before conversion, the target shader family that is actually used, and the material to use as the reference for custom property values.
+- Claude Code: it handled the inspection of the structure of lilToon and the custom shader, the design, and the script implementation. The code was written by Claude Code, not by me.
 
-설계에서 정한 것
-- "렌더링 모드를 유지한다"는 조건을 셰이더 프로퍼티를 옮겨 적는 방식이 아니라, 계열마다 모드별 셰이더 파일 이름이 같다는 구조를 이용해 같은 이름끼리 바꾸는 방식으로 풀었다. 프로퍼티 값은 건드리지 않는다.
-- 실행 전에 무엇이 어떻게 바뀌는지 목록으로 보여 주고, 바꾸지 않는 마테리얼에는 사유를 붙인다.
-- 되돌릴 수 있게 한다: Undo 한 단계, Assets 밖 백업.
-- 값 묶음(프리셋)은 변환과 분리해, 변환 없이도 적용할 수 있게 한다.
+What was decided in the design
+- The condition "keep the rendering mode" was solved not by copying shader properties over, but by using the structure in which every family has the same shader file name for each mode and swapping between identical names. Property values are not touched.
+- Before running, a list shows what will change and how, and a reason is attached to each material that will not be changed.
+- Make it reversible: a single Undo step, and a backup outside Assets.
+- The bundle of values (the preset) is separated from conversion so that it can be applied without conversion as well.
 
-구현 중 처리한 문제(코드 주석에 남아 있는 것)
-- 다른 셰이더가 내부적으로 불러 쓰는 패스 전용 셰이더는 마테리얼 변환 대상이 아니므로 제외했다.
-- Material Variant는 셰이더를 직접 바꿀 수 없어 부모를 목록에 올리고, Variant 자체는 "부모를 변환하면 따라감"으로 표시한다.
-- 패키지 안의 마테리얼과 모델 파일에 내장된 마테리얼은 수정 불가로 분류한다.
-- 컴포넌트가 참조하는 마테리얼을 찾을 때 숫자·벡터 배열(정점 데이터 등)에는 들어가지 않게 해 탐색량을 줄였다.
-- Hierarchy 우클릭 메뉴는 선택한 오브젝트마다 한 번씩 불리므로 한 번만 처리하게 했다.
-- 드롭다운이 이름 속 `/`를 하위 메뉴로 해석하는 문제는 모양이 비슷한 글자로 바꿔 표시해 피했다.
-- 확인 목록은 IMGUI의 Layout 단계에서만 다시 만든다(중간에 바꾸면 레이아웃이 어긋난다).
+Problems handled during implementation (those that remain in the code comments)
+- Pass-only shaders that other shaders call internally are not targets for material conversion, so they were excluded.
+- The shader of a Material Variant cannot be changed directly, so the parent is added to the list, and the Variant itself is shown as "부모를 변환하면 따라감" (follows when the parent is converted).
+- Materials inside packages and materials embedded in model files are classified as not editable.
+- When looking for materials referenced by components, the search does not go into numeric and vector arrays (such as vertex data), which reduces the amount of searching.
+- The Hierarchy right-click menu is called once for each selected object, so it was made to process only once.
+- The problem of the dropdown interpreting `/` in a name as a submenu was avoided by displaying a similar-looking character in its place.
+- The confirmation list is rebuilt only in the Layout phase of IMGUI (changing it midway breaks the layout).
 
-검증에 대해
-- 이 도구의 시험 절차나 결과를 적은 문서는 따로 남아 있지 않다.
-- 원 프로젝트에는 이 도구의 프리셋 형식으로 저장된 에셋 2개가 있고, 이후 작성된 계획 파일에 그 프로젝트에서 셰이더 정리·변환을 수행했다는 기록이 있다. 같은 계획 파일에는 아바타 업로드 때 콘솔에 나오는 경고·에러 약 20종의 원인을 읽기 전용으로 조사하고 별도 검증자가 결론을 반박해 보는 방식으로 교차 확인한 결과가 있으며, 셰이더 변환이 원인인 메시지는 찾지 못했다고 적혀 있다(늘어난 로그 줄 수 등 예외 두 가지 포함).
+About verification
+- No separate document remains that records a test procedure or test results for this tool.
+- The original project has 2 assets saved in this tool's preset format, and a plan file written later records that shader cleanup and conversion were carried out in that project. The same plan file contains the result of a read-only investigation into the causes of about 20 kinds of warnings and errors that appear in the console when the avatar is uploaded, cross-checked by having a separate verifier try to refute the conclusions, and it states that no message caused by the shader conversion was found (with two exceptions included, such as an increased number of log lines).
 
-## 저장소에 없는 것
+## Not in this repository
 
-- 유료 아바타, 의상, 헤어, 소품, 텍스처 등 구매한 에셋 전부.
-- lilToon과 커스텀 lilToon 계열 셰이더, 의상 전환 기믹(SmartCostume) 에셋.
-- VRChat SDK와 그 밖의 에디터 확장 패키지.
-- 원 프로젝트에서 만든 프리셋 에셋. 커스텀 셰이더의 프로퍼티 이름과 값이 들어 있고, 그 셰이더 없이는 쓸 수 없어 뺐다.
-- Unity 프로젝트 자체(씬, ProjectSettings, Library).
+- All purchased assets, such as paid avatars, costumes, hair, accessories, and textures.
+- lilToon and the custom lilToon family shaders, and the costume-switching gimmick (SmartCostume) assets.
+- The VRChat SDK and other editor extension packages.
+- The preset assets made in the original project. They contain the property names and values of the custom shader and cannot be used without that shader, so they were left out.
+- The Unity project itself (scenes, ProjectSettings, Library).
 
-## 한계·알려진 문제
+## Limitations and known issues
 
-- 변환 창의 기본 대상 계열이 원 프로젝트에서 쓰는 특정 커스텀 계열의 이름으로 코드에 적혀 있다(`DefaultTargetId`). 그 계열이 없으면 처음 찾은 커스텀 계열, 그것도 없으면 목록의 첫 항목이 선택된다.
-- lilToon 계열끼리의 변환은 프로퍼티 이름이 같다는 전제에서 셰이더만 바꾼다. 계열이 다른 셰이더 사이의 변환은 규칙 프로필에 쌍과 이름 대응을 직접 적어야 한다.
-- 커스텀 계열을 찾는 방식은 lilToon 2.4.1의 커스텀 셰이더 폴더 구조를 전제로 한다. 다른 버전에서의 동작은 확인하지 않았다.
-- 백업은 `.mat` 파일만 복사한다. 백업 폴더는 자동으로 지워지지 않는다.
-- 의상 파츠 등록 도구는 Undo를 지원하지 않고, 실행이 끝나면 현재 씬을 저장한다. 같은 이름의 항목이 이미 있으면 지우고 다시 만든다. 오브젝트 이름(`SmartCostume`, `ClothDetail`, `PRESET`, `Full`, `Default`)과 기믹 내부 필드 이름에 의존하므로 기믹이 갱신되면 동작하지 않을 수 있다.
-- 창의 문구와 로그 메시지는 대부분 한국어다.
-- 자동화된 테스트는 없다.
+- The default target family of the conversion window is written in the code as the name of the specific custom family used in the original project (`DefaultTargetId`). If that family is not present, the first custom family found is selected, and if there is none of those either, the first item in the list is selected.
+- Conversion between lilToon families changes only the shader, on the assumption that the property names are the same. For conversion between shaders of different families, you have to write the pairs and the name mappings into a rule profile yourself.
+- The way custom families are found assumes the custom shader folder structure of lilToon 2.4.1. Behavior with other versions has not been verified.
+- The backup copies `.mat` files only. The backup folder is not deleted automatically.
+- The costume part registration tool does not support Undo, and it saves the current scene when the run finishes. If an entry with the same name already exists, it is deleted and created again. The tool depends on object names (`SmartCostume`, `ClothDetail`, `PRESET`, `Full`, `Default`) and on the gimmick's internal field names, so it may not work if the gimmick is updated.
+- Most of the window text and log messages are in Korean.
+- There are no automated tests.
 
-## 작업 기간
+## Work period
 
-파일 수정 시각 기준이다.
+Based on file modification times.
 
-- 2026-03-22: 의상 파츠 등록 도구(`CostumeClothDetailSetup.cs`).
-- 2026-12-24: 셰이더 일괄 변환 창과 프리셋(5개 파일, 같은 날 새벽에 작성).
+- 2026-03-22: Costume part registration tool (`CostumeClothDetailSetup.cs`).
+- 2026-12-24: Batch shader conversion window and presets (5 files, written in the early morning of the same day).
