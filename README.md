@@ -73,7 +73,7 @@ Steps for batch shader conversion
 
 ## Development process — how it was built with Claude Code
 
-The following is about the batch shader conversion window made on 2026-12-24. The costume part registration tool (`CostumeClothDetailSetup.cs`, 2026-03-22) was made before that, and no record remains in the project of which tool was used to write it.
+The following is about the batch shader conversion window made on 2026-12-24. The costume part registration tool (`CostumeClothDetailSetup.cs`, 2026-03-22) was made before that, also with Claude Code. No record of that work remains in the project, so it is not covered in the description below.
 
 Division of roles
 - Me: I decided what to automate and the conditions that had to be kept, and verified the results. The conditions I set were that the rendering mode and the transparent mode must be the same as before conversion, the target shader family that is actually used, and the material to use as the reference for custom property values.
